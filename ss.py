@@ -18,7 +18,7 @@ dp = Dispatcher()
 
 @dp.message(Command("start"))
 async def cmd_start(message: Message):
-    await message.answer("Виберіть монету")
+    await message.answer("Напиши назву монети, наприклад btc")
 
 
 async def get_price(symbol: str):
