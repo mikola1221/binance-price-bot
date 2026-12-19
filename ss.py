@@ -24,14 +24,19 @@ async def cmd_start(message: Message):
 async def get_price(symbol: str):
     symbol = symbol.upper() + "USDT"  # додаємо "USDT"
     url = f"https://api.binance.com/api/v3/ticker/price?symbol={symbol}"
-    async with aiohttp.ClientSession() as session:
-        async with session.get(url) as response:
-            data = await response.json()
-        if "price" not in data:
-            return None
-        else:   
-            return float(data["price"])
-        
+    timeout = aiohttp.ClientTimeout(total=10) 
+    try: 
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(url) as response:
+                data = await response.json()
+                if "price" not in data:
+                    return None
+                return float(data["price"])
+    except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+        print(f"Помилка при отриманні ціни для {symbol}: {e}")
+    return None
+    
+
             
 @dp.message()
 async def prices(message: Message):
@@ -42,7 +47,7 @@ async def prices(message: Message):
     # символ монети з повідомлення
     price = await get_price(symbol)
     if price is None:
-        await message.answer("Монета не знайдена.")
+        await message.answer("Помилка при отриманні ціни. Перевірте правильність символу монети.")
     else:
         if price < 1:
             await message.answer(f"Ціна {symbol.upper()} становить {price:.6f} USDT")
