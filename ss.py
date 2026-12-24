@@ -34,7 +34,7 @@ async def get_price(symbol: str):
                 return float(data["price"])
     except (aiohttp.ClientError, asyncio.TimeoutError) as e:
         print(f"Помилка при отриманні ціни для {symbol}: {e}")
-    return None
+    return "network_error"
     
 
             
@@ -49,9 +49,10 @@ async def prices(message: Message):
     
     symbol = symbol.strip()
     price = await get_price(symbol)
-    if price is None:
-
-        await message.answer("Помилка при отриманні ціни. Перевірте правильність символу монети.")
+    if price == "network_error":
+        await message.answer("Немає з'єднання з Binance. Спробуйте ще раз пізніше.")
+    elif price is None:
+        await message.answer("Монету не знайдено. Перевірте правильність символу.")
     
     else:
         if price < 1:
