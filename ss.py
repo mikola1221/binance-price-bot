@@ -37,7 +37,6 @@ async def get_price(symbol: str):
     return "network_error"
     
 
-            
 @dp.message()
 async def prices(message: Message):
     symbol = message.text
@@ -45,7 +44,6 @@ async def prices(message: Message):
     if not symbol:
         await message.answer("Будь ласка, введіть назву монети.")
         return
-    
     
     symbol = symbol.strip()
     price = await get_price(symbol)
