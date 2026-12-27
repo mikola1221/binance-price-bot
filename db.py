@@ -3,7 +3,7 @@ import sqlite3
 def create_table():
     conn = sqlite3.connect("bot.db")
     cursor = conn.cursor()
-    cursor.execute(" CREATE TABLE IF NOT EXISTS coins (user_id INTEGER, symbol TEXT);")
+    cursor.execute(" CREATE TABLE IF NOT EXISTS coins (user_id INTEGER, symbol TEXT, UNIQUE(user_id, symbol));")
     conn.commit()
     conn.close()
 
@@ -11,7 +11,7 @@ def create_table():
 def add_coin(user_id: int, symbol: str) -> None:
     conn = sqlite3.connect("bot.db")
     cursor = conn.cursor()
-    cursor.execute("INSERT INTO coins (user_id, symbol) VALUES (?,?)", (user_id, symbol))
+    cursor.execute("INSERT OR IGNORE INTO coins (user_id, symbol) VALUES (?,?)", (user_id, symbol))
     conn.commit()
     conn.close()
 
